@@ -1,9 +1,14 @@
 package com.nuvio.app.features.livetv
 
 import com.nuvio.app.features.addons.ManagedAddon
+import com.nuvio.app.features.addons.buildAddonResourceUrl
+import com.nuvio.app.features.addons.fetchAddonResponseText
 import com.nuvio.app.features.addons.liveTvAddons
 import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.StreamParser
+import com.nuvio.app.features.streams.LiveTvStreamIdentity
+import com.nuvio.app.features.streams.LiveTvStreamSource
 
 /**
  * A discovered Stremio catalog that can supply live channels. Hybrid addons are
@@ -36,26 +41,13 @@ data class LiveTvChannelMetadata(
             programEndEpochMillis != null
 }
 
-data class LiveTvIdentity(
-    val addonId: String,
-    val manifestUrl: String,
-    val channelId: String,
-    val eventKey: String,
-    val sourceIndex: Int,
-)
-
-data class LiveTvSource(
-    val identity: LiveTvIdentity,
-    val stream: StreamItem,
-)
-
 data class LiveTvChannel(
     val addonId: String,
     val addonName: String,
     val manifestUrl: String,
     val metadata: LiveTvChannelMetadata,
     /** Ordered alternatives. All alternatives belong to this exact channel/event. */
-    val sources: List<LiveTvSource>,
+    val sources: List<LiveTvStreamSource>,
 ) {
     val identity: String
         get() = listOf(addonId, manifestUrl, metadata.channelId).joinToString("|")
@@ -89,6 +81,21 @@ object LiveTvAggregator {
             listOf(target.addonId, target.manifestUrl, target.catalogType, target.catalogId).joinToString("|")
         }
 
+    /** Resolve streams against the manifest URL belonging to this installed addon. */
+    suspend fun resolveChannelStreams(
+        target: LiveTvCatalogTarget,
+        channelId: String,
+    ): List<StreamItem> {
+        val url = buildAddonResourceUrl(
+            manifestUrl = target.manifestUrl,
+            resource = "stream",
+            type = target.catalogType,
+            id = channelId,
+        )
+        val payload = fetchAddonResponseText(url)
+        return StreamParser.parse(payload, target.addonName, target.addonId)
+    }
+
     /**
      * Convert catalog channels and their stream responses into stable channel
      * rows. Identity includes the addon, manifest URL, channel, event and index;
@@ -104,8 +111,8 @@ object LiveTvAggregator {
             ?: metadata.channelId
         val sources = streamsByChannelAndEvent[metadata.channelId to eventKey].orEmpty()
             .mapIndexed { index, stream ->
-                LiveTvSource(
-                    identity = LiveTvIdentity(
+                LiveTvStreamSource(
+                    identity = LiveTvStreamIdentity(
                         addonId = target.addonId,
                         manifestUrl = target.manifestUrl,
                         channelId = metadata.channelId,
