@@ -364,3 +364,23 @@ data class StreamsUiState(
     val hasAnyStreams: Boolean
         get() = groups.any { it.streams.isNotEmpty() }
 }
+
+
+/**
+ * Stable provenance for a live-TV stream. The manifest URL is part of the
+ * identity because an addon can be installed more than once with different
+ * configuration/query parameters.
+ */
+data class LiveTvStreamIdentity(
+    val addonId: String,
+    val manifestUrl: String,
+    val channelId: String,
+    val eventKey: String,
+    val sourceIndex: Int,
+)
+
+/** A live-TV source reuses the app's existing StreamItem/player pipeline. */
+data class LiveTvStreamSource(
+    val identity: LiveTvStreamIdentity,
+    val stream: StreamItem,
+)
