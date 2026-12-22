@@ -59,6 +59,9 @@ internal fun shouldPushAddonsToServer(authState: AuthState): Boolean =
     authState is AuthState.Authenticated && !authState.isAnonymous
 
 object AddonRepository {
+    /** Snapshot of enabled installed addons that advertise live-TV resources or catalogs. */
+    fun liveTvAddons(): List<ManagedAddon> = _uiState.value.addons.liveTvAddons()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = Logger.withTag("AddonRepository")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }

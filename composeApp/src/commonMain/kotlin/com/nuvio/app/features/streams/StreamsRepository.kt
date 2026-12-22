@@ -1,5 +1,19 @@
 package com.nuvio.app.features.streams
 
+/**
+ * Ordered live-TV alternatives for one exact addon/manifest/channel/event.
+ * This intentionally never crosses channel or provider boundaries.
+ */
+internal fun List<LiveTvStreamSource>.orderedLiveTvFallbacks(
+    identity: LiveTvStreamIdentity,
+): List<LiveTvStreamSource> =
+    filter { candidate ->
+        candidate.identity.addonId == identity.addonId &&
+            candidate.identity.manifestUrl == identity.manifestUrl &&
+            candidate.identity.channelId == identity.channelId &&
+            candidate.identity.eventKey == identity.eventKey
+    }.sortedBy { it.identity.sourceIndex }
+
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.addons.AddonRepository
