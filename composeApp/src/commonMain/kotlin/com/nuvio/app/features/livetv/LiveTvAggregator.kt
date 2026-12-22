@@ -9,6 +9,7 @@ import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamParser
 import com.nuvio.app.features.streams.LiveTvStreamIdentity
 import com.nuvio.app.features.streams.LiveTvStreamSource
+import com.nuvio.app.features.streams.orderedLiveTvFallbacks
 
 /**
  * A discovered Stremio catalog that can supply live channels. Hybrid addons are
@@ -174,15 +175,15 @@ object LiveTvAggregator {
         val eventKey = channel.metadata.programStartEpochMillis?.toString()
             ?: channel.metadata.programTitle?.takeIf(String::isNotBlank)
             ?: channel.metadata.channelId
-        return channel.sources
-            .filter { source ->
-                source.identity.addonId == channel.addonId &&
-                    source.identity.manifestUrl == channel.manifestUrl &&
-                    source.identity.channelId == channel.metadata.channelId &&
-                    source.identity.eventKey == eventKey
-            }
-            .sortedBy { it.identity.sourceIndex }
-    }
+        return channel.sources.orderedLiveTvFallbacks(
+            LiveTvStreamIdentity(
+                addonId = channel.addonId,
+                manifestUrl = channel.manifestUrl,
+                channelId = channel.metadata.channelId,
+                eventKey = eventKey,
+                sourceIndex = 0,
+            ),
+        )
     }
 
     fun AddonCatalog.isLiveTvCatalog(): Boolean = type.lowercase() in tvTypes
