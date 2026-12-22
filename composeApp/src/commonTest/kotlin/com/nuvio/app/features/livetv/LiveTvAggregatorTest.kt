@@ -139,7 +139,7 @@ class LiveTvAggregatorTest {
             identity = channel.sources.first().identity.copy(channelId = "sportv", sourceIndex = 9),
             stream = stream("other-channel"),
         )
-        val otherEventSource = LiveTvSource(
+        val otherEventSource = LiveTvStreamSource(
             identity = channel.sources.first().identity.copy(eventKey = "different-event", sourceIndex = 10),
             stream = stream("other-event"),
         )
