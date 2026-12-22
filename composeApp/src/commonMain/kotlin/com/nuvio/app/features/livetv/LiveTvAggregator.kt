@@ -170,14 +170,19 @@ object LiveTvAggregator {
      * Fallback candidates are restricted to one addon + manifest + channel +
      * event. The caller can try them in their original provider order.
      */
-    fun fallbackSources(channel: LiveTvChannel): List<LiveTvSource> =
-        channel.sources
+    fun fallbackSources(channel: LiveTvChannel): List<LiveTvStreamSource> {
+        val eventKey = channel.metadata.programStartEpochMillis?.toString()
+            ?: channel.metadata.programTitle?.takeIf(String::isNotBlank)
+            ?: channel.metadata.channelId
+        return channel.sources
             .filter { source ->
                 source.identity.addonId == channel.addonId &&
                     source.identity.manifestUrl == channel.manifestUrl &&
-                    source.identity.channelId == channel.metadata.channelId
+                    source.identity.channelId == channel.metadata.channelId &&
+                    source.identity.eventKey == eventKey
             }
             .sortedBy { it.identity.sourceIndex }
+    }
     }
 
     fun AddonCatalog.isLiveTvCatalog(): Boolean = type.lowercase() in tvTypes
