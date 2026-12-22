@@ -5,6 +5,8 @@ import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonResource
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.LiveTvStreamIdentity
+import com.nuvio.app.features.streams.LiveTvStreamSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -133,7 +135,7 @@ class LiveTvAggregatorTest {
             target,
             mapOf(("espn" to "5000") to listOf(stream("first"), stream("second"))),
         ).single()
-        val otherChannelSource = LiveTvSource(
+        val otherChannelSource = LiveTvStreamSource(
             identity = channel.sources.first().identity.copy(channelId = "sportv", sourceIndex = 9),
             stream = stream("other-channel"),
         )
