@@ -133,7 +133,7 @@ object LiveTvAggregator {
 
     /** Deduplicate only exact compound identities, never by channel name or URL. */
     fun deduplicate(channels: List<LiveTvChannel>): List<LiveTvChannel> {
-        val seen = mutableSetOf<LiveTvIdentity>()
+        val seen = mutableSetOf<LiveTvStreamIdentity>()
         return channels.map { channel ->
             channel.copy(
                 sources = channel.sources.filter { source -> seen.add(source.identity) },
@@ -178,6 +178,7 @@ object LiveTvAggregator {
                     source.identity.channelId == channel.metadata.channelId
             }
             .sortedBy { it.identity.sourceIndex }
+    }
 
     fun AddonCatalog.isLiveTvCatalog(): Boolean = type.lowercase() in tvTypes
 }
